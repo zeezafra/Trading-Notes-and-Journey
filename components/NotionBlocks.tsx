@@ -50,9 +50,11 @@ function SingleBlock({ block: b }: { block: Block }) {
 
     case "heading_1":
     case "heading_2":
-    case "heading_3": {
+    case "heading_3": 
+    case "heading_4": {
       // Notion's H1 becomes h2 here: the page title is the only h1.
-      const level = b.type === "heading_1" ? "h2" : b.type === "heading_2" ? "h3" : "h4";
+      const level =
+      b.type === "heading_1" ? "h2" : b.type === "heading_2" ? "h3" : b.type === "heading_3" ? "h4" : "h5";
       const Tag = level;
       const data = b[b.type];
       if (data.is_toggleable) {
