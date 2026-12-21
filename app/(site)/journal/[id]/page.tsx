@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import NotionPageView from "@/components/NotionPageView";
+import Boards from "@/components/Boards";
 import SyncError from "@/components/SyncError";
 import { formatDate } from "@/lib/lessons";
 import { NotionError, getPageWithBlocks, getTrades, type Trade } from "@/lib/notion";
@@ -40,12 +41,15 @@ export default async function TradePage({ params }: { params: Promise<{ id: stri
     ].filter((f): f is { label: string; value: string } => f !== null);
 
     return (
-      <NotionPageView
-        page={page}
-        blocks={blocks}
-        facts={facts}
-        crumbs={[{ label: "Journal", href: "/journal" }, { label: trade.name }]}
-      />
+      <>
+  <NotionPageView
+          page={page}
+          blocks={blocks}
+          facts={facts}
+          crumbs={[{ label: "Journal", href: "/journal" }, { label: trade.name }]}
+        />
+        <Boards tradeId={trade.id} blocks={blocks} />
+      </>
     );
   } catch (error) {
     if (error instanceof NotionError && (error.status === 404 || error.status === 400)) notFound();

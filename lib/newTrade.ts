@@ -2,20 +2,21 @@ import config from "./notion-config.json";
 
 const BASE = process.env.NOTION_API_BASE ?? "https://api.notion.com/v1";
 
-async function call(path: string, body: FormData | object) {
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+export async function call(path: string, body?: FormData | object, method = body ? "POST" : "GET"): Promise<any> {
   const isForm = body instanceof FormData;
   const res = await fetch(BASE + path, {
-    method: "POST",
+    method,
     cache: "no-store",
     headers: {
       Authorization: `Bearer ${process.env.NOTION_TOKEN}`,
       "Notion-Version": config.version,
-      ...(isForm ? {} : { "Content-Type": "application/json" }),
+      ...(isForm || !body ? {} : { "Content-Type": "application/json" }),
     },
-    body: isForm ? body : JSON.stringify(body),
+    body: isForm ? body : body ? JSON.stringify(body) : undefined,
   });
   if (!res.ok) throw new Error(`Notion returned ${res.status}: ${(await res.text()).slice(0, 200)}`);
-  return (await res.json()) as { id: string };
+  return res.json();
 }
 
 export type NewTrade = { name: string; date: string; mode: string; result: string; notes: string; shot: File | null };
@@ -34,6 +35,11 @@ export async function createTrade(t: NewTrade): Promise<string> {
   for (let i = 0; i < t.notes.length; i += 2000) {
     children.push({ type: "paragraph", paragraph: { rich_text: [{ text: { content: t.notes.slice(i, i + 2000) } }] } });
   }
+  // Use your Notion template so the new trade gets the same layout.
+  const list = await call(`/data_sources/${config.tradeDataSource}/templates`);
+  const templates: { id: string; is_default: boolean }[] = list.templates ?? [];
+  const template = templates.find((x) => x.is_default) ?? (templates.length === 1 ? templates[0] : undefined);
+
   const page = await call("/pages", {
     parent: { type: "data_source_id", data_source_id: config.tradeDataSource },
     properties: {
@@ -42,7 +48,14 @@ export async function createTrade(t: NewTrade): Promise<string> {
       "Demo/Real": { select: { name: t.mode } },
       ...(t.result ? { Result: { select: { name: t.result } } } : {}),
     },
-    children,
+    ...(template ? { template: { type: "template_id", template_id: template.id } } : {}),
   });
+
+  // Notion applies templates in the background, so wait before adding the screenshot and notes.
+  for (let i = 0; template && i < 8; i++) {
+    await new Promise((r) => setTimeout(r, 1000));
+    if ((await call(`/blocks/${page.id}/children?page_size=1`)).results.length) break;
+  }
+  if (children.length) await call(`/blocks/${page.id}/children`, { children }, "PATCH");
   return page.id.replace(/-/g, "");
 }
