@@ -18,6 +18,7 @@ const csp = [
 
 /** @type {import('next').NextConfig} */
 const nextConfig = {
+  experimental: { serverActions: { bodySizeLimit: "4.4mb" } }, // room for a screenshot
   outputFileTracingIncludes: { "/search": ["./data/search-index.json"] },
   async headers() {
     const common = [

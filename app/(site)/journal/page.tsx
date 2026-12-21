@@ -36,6 +36,7 @@ export default async function JournalPage({ searchParams }: { searchParams: Prom
   return (
     <div className="prose wide">
       <h1>Journal</h1>
+      <p><Link href="/journal/new">+ New trade</Link></p>
       <p className="lead">
         {all.length ? `${all.length} ${all.length === 1 ? "entry" : "entries"} in your Trade database.` : "Your trade log."}
       </p>
