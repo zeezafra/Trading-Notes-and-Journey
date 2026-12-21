@@ -163,13 +163,13 @@ export function parseTrade(page: Json): Trade {
 
 // ---------- Queries ----------
 
-async function queryAll(dataSourceId: string, sorts?: Json[]): Promise<Json[]> {
+async function queryAll(dataSourceId: string, sorts?: Json[], fresh = false): Promise<Json[]> {
   const rows: Json[] = [];
   let cursor: string | undefined;
   do {
     const data = await notionRequest<{ results: Json[]; has_more: boolean; next_cursor: string | null }>(
       `/data_sources/${dataSourceId}/query`,
-      { method: "POST", body: { page_size: 100, ...(sorts ? { sorts } : {}), ...(cursor ? { start_cursor: cursor } : {}) } },
+      { method: "POST", fresh, body: { page_size: 100, ...(sorts ? { sorts } : {}), ...(cursor ? { start_cursor: cursor } : {}) } },
     );
     rows.push(...data.results);
     cursor = data.has_more && data.next_cursor ? data.next_cursor : undefined;
@@ -188,7 +188,7 @@ export async function getLogEntries(): Promise<LogEntry[]> {
 }
 
 export async function getTrades(): Promise<Trade[]> {
-  const rows = await queryAll(config.tradeDataSource);
+  const rows = await queryAll(config.tradeDataSource, undefined, true);
   return rows.map(parseTrade);
 }
 
