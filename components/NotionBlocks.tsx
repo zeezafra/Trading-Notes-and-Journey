@@ -1,5 +1,6 @@
 import { Fragment } from "react";
 import Link from "next/link";
+import EditableText from "./EditableText";
 import { plain, type Block, type RichTextItem } from "@/lib/notion";
 
 // Turns links to other Notion pages into links inside this site.
@@ -34,27 +35,33 @@ function Rich({ items }: { items: RichTextItem[] | undefined }) {
   );
 }
 
-function Children({ block }: { block: Block }) {
-  return block.children?.length ? <NotionBlocks blocks={block.children} /> : null;
+function Children({ block, editable }: { block: Block; editable?: boolean }) {
+  return block.children?.length ? <NotionBlocks blocks={block.children} editable={editable} /> : null;
 }
 
-function SingleBlock({ block: b }: { block: Block }) {
+function SingleBlock({ block: b, editable }: { block: Block; editable?: boolean }) {
   switch (b.type) {
     case "paragraph":
       return plain(b.paragraph.rich_text) || b.children?.length ? (
         <>
-          <p><Rich items={b.paragraph.rich_text} /></p>
-          <Children block={b} />
+          {editable && plain(b.paragraph.rich_text) ? (
+            <EditableText blockId={b.id} text={plain(b.paragraph.rich_text)} editedAt={b.last_edited_time}>
+              <p><Rich items={b.paragraph.rich_text} /></p>
+            </EditableText>
+          ) : (
+            <p><Rich items={b.paragraph.rich_text} /></p>
+          )}
+          <Children block={b} editable={editable} />
         </>
       ) : null;
 
     case "heading_1":
     case "heading_2":
-    case "heading_3": 
+    case "heading_3":
     case "heading_4": {
       // Notion's H1 becomes h2 here: the page title is the only h1.
       const level =
-      b.type === "heading_1" ? "h2" : b.type === "heading_2" ? "h3" : b.type === "heading_3" ? "h4" : "h5";
+        b.type === "heading_1" ? "h2" : b.type === "heading_2" ? "h3" : b.type === "heading_3" ? "h4" : "h5";
       const Tag = level;
       const data = b[b.type];
       if (data.is_toggleable) {
@@ -187,7 +194,7 @@ function SingleBlock({ block: b }: { block: Block }) {
   }
 }
 
-export default function NotionBlocks({ blocks }: { blocks: Block[] }) {
+export default function NotionBlocks({ blocks, editable }: { blocks: Block[]; editable?: boolean }) {
   const out: React.ReactNode[] = [];
   let i = 0;
   while (i < blocks.length) {
@@ -209,7 +216,7 @@ export default function NotionBlocks({ blocks }: { blocks: Block[] }) {
       );
       continue;
     }
-    out.push(<SingleBlock key={b.id} block={b} />);
+    out.push(<SingleBlock key={b.id} block={b} editable={editable} />);
     i++;
   }
   return <>{out}</>;

@@ -464,3 +464,6 @@ mark { background: color-mix(in srgb, var(--accent) 22%, transparent); color: in
   h2, h3, h4 { break-after: avoid; }
   figure, table, .callout { break-inside: avoid; }
 }
+
+.blocks h5 { font-size: var(--step-0); font-weight: 600; font-style: italic; margin: 1.4rem 0 0.4rem; }
+.toggle > summary h5 { display: inline; margin: 0; font-size: inherit; }

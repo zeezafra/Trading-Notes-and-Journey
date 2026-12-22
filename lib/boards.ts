@@ -22,9 +22,8 @@ export async function loadBoard(databaseId: string) {
       title: text(r.properties[titleName].title) || "Untitled",
       checked: checks.map((n) => Boolean(r.properties[n].checkbox)),
       body: (await call(`/blocks/${r.id}/children?page_size=50`)).results
-        .map((b: any) => text(b[b.type]?.rich_text))
-        .filter(Boolean)
-        .join("\n"),
+        .map((b: any) => ({ id: b.id as string, type: b.type as string, text: text(b[b.type]?.rich_text), editedAt: b.last_edited_time as string }))
+        .filter((b: { text: string }) => b.text),
     })),
   );
   return { databaseId, sourceId, title: text(db.title), titleName, checks, rows };

@@ -46,6 +46,7 @@ export default async function TradePage({ params }: { params: Promise<{ id: stri
           page={page}
           blocks={blocks}
           facts={facts}
+          editable
           crumbs={[{ label: "Journal", href: "/journal" }, { label: trade.name }]}
         />
         <Boards tradeId={trade.id} blocks={blocks} />

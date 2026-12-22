@@ -17,6 +17,7 @@ export default function NotionPageView({
   next,
   related,
   facts,
+  editable,
 }: {
   page: Json;
   blocks: Block[];
@@ -26,6 +27,7 @@ export default function NotionPageView({
   next?: SluggedLesson | null;
   related?: Related[];
   facts?: { label: string; value: string }[];
+  editable?: boolean;
 }) {
   const title = pageTitle(page);
   const phaseN = lesson ? phaseNumber(lesson.phase) : null;
@@ -72,7 +74,7 @@ export default function NotionPageView({
 
       <TableOfContents headings={extractHeadings(blocks)} />
 
-      {blocks.length ? <NotionBlocks blocks={blocks} /> : <p className="note">This page has no content yet.</p>}
+      {blocks.length ? <NotionBlocks blocks={blocks} editable={editable} /> : <p className="note">This page has no content yet.</p>}
 
       {related?.length ? (
         <section aria-labelledby="related-h">
