@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import AccountOverview from "@/components/AccountOverview";
 import SyncError from "@/components/SyncError";
 import { sortTrades, tradeStats } from "@/lib/journal";
 import { formatDate } from "@/lib/lessons";
@@ -40,6 +41,8 @@ export default async function JournalPage({ searchParams }: { searchParams: Prom
       <p className="lead">
         {all.length ? `${all.length} ${all.length === 1 ? "entry" : "entries"} in your Trade database.` : "Your trade log."}
       </p>
+
+      {all.length ? <AccountOverview trades={all} /> : null}
 
       {all.length ? (
         <ul className="inline-links" aria-label="Filter by account type">

@@ -49,7 +49,7 @@ export default async function TradePage({ params }: { params: Promise<{ id: stri
           editable
           crumbs={[{ label: "Journal", href: "/journal" }, { label: trade.name }]}
         />
-        <Boards tradeId={trade.id} blocks={blocks} />
+        <Boards tradeId={trade.id} page={page} />
       </>
     );
   } catch (error) {
